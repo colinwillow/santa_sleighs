@@ -22,11 +22,11 @@ export default {
   // recorded files only (audio/CREDITS.txt); cut by tools/sfx_diner.py
   sounds: { one: { dn_squeak: 'dn_squeak', dn_sofa: 'dn_sofa', dn_bite: ['ck_crunch_1', 'ck_crunch_2', 'ck_crunch_3', 'ck_crunch_4'], dn_zap: 'dn_zap', dn_box_1: 'dn_box_1', dn_box_2: 'dn_box_2', dn_box_3: 'dn_box_3', dn_flop: ['ms_sock_1', 'ms_sock_2'], dm_clack: ['ms_clack_1', 'ms_clack_2'], dm_peg: 'ms_snap', dm_jam: 'ms_jaw', dm_ratchet: 'st_ratchet', dm_shutter: 'ca_shutter', dm_hiss: 'ca_hiss', dm_snap: 'ms_trap', dm_squeeze: 'dn_squeak', dm_squirt: 'ms_raspberry', dm_splat: 'st_snow_plop', dm_toot: 'cc_toot_1', dm_clock: 'fi_clockwork', dm_rumble: 'ms_rattle', dm_lid: 'st_lid_up', dm_chain: 'st_chain', dm_iron: 'st_iron', dm_rail: 'ca_rail', dm_creak: 'st_creak', dn_honk: ['dn_honk_1', 'dn_honk_2'] }, loop: { dn_juke: ['dn_juke_loop', 29] } },
   items: [
-    { id: 'diner', name: 'Diner, outside', tags: ['building', 'opens', 'light'], size: [13, 6.5, 9], build: (P, o) => o.far ? far(P, o) : rest(shell(P, o)) },
-    { id: 'diner_shut', name: 'Diner, shut for good', tags: ['building'], size: [13, 6.5, 9], build: (P, o) => o.far ? far(P, { dark: 1, ...o }) : rest(shell(P, { dark: 1, snow: 1.4, ...o })) },
+    { id: 'diner', name: 'Diner, outside', tags: ['building', 'opens', 'light'], size: [13, 6.5, 9], * build(P, o) { return o.far ? far(P, o) : rest(yield* shell(P, o)); } },
+    { id: 'diner_shut', name: 'Diner, shut for good', tags: ['building'], size: [13, 6.5, 9], * build(P, o) { return o.far ? far(P, { dark: 1, ...o }) : rest(yield* shell(P, { dark: 1, snow: 1.4, ...o })); } },
     { id: 'diner_far', name: 'Diner, far away', tags: ['building', 'far', 'light'], size: [13, 6.5, 9], build: (P, o) => far(P, o) },
-    { id: 'diner_room', name: 'Diner, the room', tags: ['room', 'opens', 'light'], size: [13, 3, 6.2], build: (P, o) => rest(room(P, { out: 0, ...o })), says: { juke_play: SONG } },
-    { id: 'diner_whole', name: 'Diner, outside and inside', tags: ['building', 'room', 'opens', 'light'], size: [13, 6.5, 9], build: (P, o) => rest(room(P, o)), says: { juke_play: SONG } },
+    { id: 'diner_room', name: 'Diner, the room', tags: ['room', 'opens', 'light'], size: [13, 3, 6.2], * build(P, o) { return rest(yield* room(P, { out: 0, ...o })); }, says: { juke_play: SONG } },
+    { id: 'diner_whole', name: 'Diner, outside and inside', tags: ['building', 'room', 'opens', 'light'], size: [13, 6.5, 9], * build(P, o) { return rest(yield* room(P, o)); }, says: { juke_play: SONG } },
     it('stool', 'Stool', ['seat', 'spins'], [.52, .8, .52], one(I.stool)), it('stool_taped', 'Stool, taped', ['seat', 'spins'], [.52, .8, .52], one(I.stool, { seed: 1, tape: 1 })),
     it('booth', 'Booth', ['seat'], [2, 1.15, 1.2], one(I.booth)), it('booth_half', 'Booth, one bench', ['seat'], [1.4, 1.15, 1.2], one(I.booth, { seed: 1, right: 0 })),
     it('counter', 'Counter', ['room'], [3, 1.02, .7], one(I.counter)), it('piecase', 'Pie case', ['opens', 'food', 'light'], [1.12, .64, .56], one(I.piecase)),

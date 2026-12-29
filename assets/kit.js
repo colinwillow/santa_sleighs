@@ -67,11 +67,13 @@ function pour(D, S, m) {
   pos(D.hull.p, S.hull.p); nor(D.hull.n, S.hull.n, 127); pos(D.L.a, S.L.a, 4); pos(D.L.b, S.L.b, 4); all(D.L.c, S.L.c); all(D.L.s, S.L.s);
 }
 
+// a big one is built in bites: its build is a generator (function*) that says `yield` between two pieces of work, and gives back what others give back at once (the club was 0.9 s in one go, Dec 29)
+const built = async g => { if (typeof g?.next !== 'function') return g; for (;;) { const r = g.next(); if (r.done) return r.value; const w = rest(); if (w) await w; } };
 // first the plan: builders, and one empty group for every part, standing as it rests
 async function plan(set, id, opt) {
   if (typeof set === 'string') { if (set.includes('/')) [set, id] = set.split('/'); set = await loadSet(set); }
   const item = set.items.find(i => i.id === id); if (!item) throw new Error(`no asset ${set.name}/${id}`);
-  await rest(); const P = new Parts(), got = item.build(P, { ...item.opt, ...opt }) || {}, root = new T.Group(), parts = {}, acts = { ...got.acts }, kids = {}; root.name = id; root.userData.kit = 1; addSounds(set.name, set.sounds); for (const k in acts) { const w = item.says?.[k] || (/_far$|_light$/.test(id) ? null : voice(set.name, id, k)); if (w) acts[k] = { ...acts[k], says: w }; }
+  await rest(); const P = new Parts(), got = await built(item.build(P, { ...item.opt, ...opt })) || {}, root = new T.Group(), parts = {}, acts = { ...got.acts }, kids = {}; root.name = id; root.userData.kit = 1; addSounds(set.name, set.sounds); for (const k in acts) { const w = item.says?.[k] || (/_far$|_light$/.test(id) ? null : voice(set.name, id, k)); if (w) acts[k] = { ...acts[k], says: w }; }
   await rest();
   for (const p of P.list.values()) { const g = parts[p.name] = new T.Group(); g.name = p.name; g.position.set(...p.at); g.rotation.set(...p.rot, 'YXZ'); g.userData = { mat: p.mat, hp: p.hp }; }
   for (const p of P.list.values()) (p.parent ? parts[p.parent] : root).add(parts[p.name]); for (const k in acts) acts[k].move?.(0, parts, 0); root.updateMatrixWorld(true);

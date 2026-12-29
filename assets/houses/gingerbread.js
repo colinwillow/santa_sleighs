@@ -111,8 +111,8 @@ function far(P) {
   B.add(new T.CylinderGeometry(.36, .44, 1.6, 6).translate(1.52, roofAt(1.45) + .75, -1.15), { c: MZ, ink: 0, hull: 1 }); B.add(new T.CylinderGeometry(.42, .38, .14, 6).translate(1.52, roofAt(1.45) + 1.6, -1.15), { c: ICE, ink: 0, hull: 1 }); B.poly(Array.from({ length: 8 }, (_, n) => [Math.cos(n * .785) * .26, 4.5 + Math.sin(n * .785) * .26, HZ + .03]), { c: RED, ink: .02 }); P.box(-HX, HX, 0, 4, -HZ, HZ); return {};
 }
 export { SOUNDS };
-export function gingerbread(P, o = {}) {
-  if (o.far) return far(P); room(P); const fade = {}, K = slabs(P, plan(P, o), { crumbs: [0xc08a4f, 0x9c6033, 0xd2cdb8, 0x7a4f30], n: 'gingerbread' });
+export function* gingerbread(P, o = {}) {
+  if (o.far) return far(P); room(P); yield; const fade = {}, K = slabs(P, plan(P, o), { crumbs: [0xc08a4f, 0x9c6033, 0xd2cdb8, 0x7a4f30], n: 'gingerbread' });
   return { slabs: K, acts: { crack: { time: .2, quiet: true, move() {} } }, step(dt, t, parts, st, Li) { K.step(dt); const f = .93 + .07 * Math.sin(t * 7.3) * Math.sin(t * 3.1); for (const l of Li) l.k = f;
       // light only has a shape while there is a wall round the hole
       for (const w of 'fbrl') { const L = K.S.filter(s => s.wall === w && s.shows?.length), up = L.filter(s => K.standing(s)).length, go = up < L.length * .4; if (go) { fade[w] = Math.min(1, (fade[w] || 0) + dt * .8); for (const s of L) { const g = parts[s.shows[0]]; if (g.visible && !K.standing(s)) { g.scale.setScalar(Math.max(.01, 1 - fade[w])); if (fade[w] >= 1) g.visible = false; } } } } },

@@ -154,20 +154,20 @@ function heaps(P, o) {
   for (const h of [[1.7, 3.75, .95, .66, .5, 3, 4], [2.75, 3.95, 1.0, .36, .55, 5, 3], [4.2, 3.75, 1.0, .5, .5, 6, 4], [5.3, 3.85, 1.0, .32, .6, 8, 3], [-3.45, 3.75, .85, .3, .45, 9, 3], [-4.6, 3.65, .95, .54, .5, 10, 4], [-5.6, 3.5, .9, .32, .6, 11, 3], [6.85, .6, .55, .36, 1.5, 12, 2], [-6.85, .8, .55, .42, 1.5, 14, 2], [-5.4, -3.5, 1.1, .4, .5, 16, 2], [1.6, -3.7, 1.0, .4, .6, 18, 1]]) heap(...h);
 }
 // everything that is the building. o.room = there is a room inside (no painted guests), o.dark = closed for good, o.snow 0..1.5
-export function shell(P, o = {}) {
+export function* shell(P, o = {}) {
   o = { snow: 1, ...o }; const B = P.part('base', { mat: 'metal' });
-  for (const n of ['front', 'back', 'endR', 'endL']) wall(P, n, o); sweep(B, WAY, 0, WAY.all, [[-.06, 0], [-.06, .12], [.12, .14], [.12, .28], [.03, .32]], { c: 0x6f6d5d, t: 'metal', ink: 0 }); for (const y of [.14, .28]) for (let i = 0; i < 44; i++) B.seg(pt(WAY, WAY.all * i / 44, .124, y), pt(WAY, WAY.all * (i + 1) / 44, .124, y), .014, INK, 0); lid(B, WAY, -.02, FY - .01, { c: 0x4a4636, ink: 0 });
+  for (const n of ['front', 'back', 'endR', 'endL']) { wall(P, n, o); yield; } sweep(B, WAY, 0, WAY.all, [[-.06, 0], [-.06, .12], [.12, .14], [.12, .28], [.03, .32]], { c: 0x6f6d5d, t: 'metal', ink: 0 }); yield; for (const y of [.14, .28]) { for (let i = 0; i < 44; i++) B.seg(pt(WAY, WAY.all * i / 44, .124, y), pt(WAY, WAY.all * (i + 1) / 44, .124, y), .014, INK, 0); yield; } lid(B, WAY, -.02, FY - .01, { c: 0x4a4636, ink: 0 }); yield;
   let G0 = null, sit = null; if ((!o.room || o.out !== 0) && !o.dark) { sit = guests(P); G0 = gaze(P); } else if (o.dark) { const G = P.part('guests'); sweep(G, WAY, 0, WAY.all, [[-.35, 1.2], [-.35, 3.1]], { c: 0x1e2c28, ink: 0 }); }
-  doorway(P, o); backside(P, o); roof(P, o);
+  doorway(P, o); yield; backside(P, o); yield; roof(P, o); yield;
   // boards across two windows when it is shut
   if (o.out === 0) ; else if (o.dark) { const F = P.part('front'); for (const [s, t] of [[6.0, .12], [5.6, -.16], [8.9, .1], [1.8, .14]]) { const p = pt(WAY, s, .1, s === 5.6 ? 2.45 : 2.1); F.push(p[0], p[1], p[2], 0, 0, t); F.box(-1.05, 1.05, -.09, .09, -.02, .02, { c: 0x8d7a55, t: 'wood', turn: 1, ink: .014 }); for (const x of [-.95, .95]) F.seg([x, .02, .022], [x + .02, .02, .022], .025); F.pop(); } }
   else { const F = P.part('front'), p = pt(WAY, 9.0, -.05, 2.3); F.push(...p); F.path([[-.1, .5, .02], [.0, .22, .02], [-.22, .02, .02], [-.05, -.2, .02], [-.12, -.62, .02]], .010); F.path([[0, .22, .02], [.3, .1, .02], [.62, .16, .02]], .008); for (const a of [.7, -.75]) { F.push(-.05, .06, .03, 0, 0, a); F.box(-.36, .36, -.035, .035, 0, .004, { c: 0xb79a58, t: 'cloth', ink: .007 }); F.pop(); } F.pop(); }
   if (o.snow && o.out !== 0) heaps(P, o);
   // what stops you: the four walls with a gap at each door
-  const h = TOP; P.box(-HX + .4, DX - .5, 0, h, HZ - .2, HZ, 'front'); P.box(DX + .5, HX - .4, 0, h, HZ - .2, HZ, 'front'); P.box(-HX + .4, BX - .45, 0, h, -HZ, -HZ + .2, 'back'); P.box(BX + .45, HX - .4, 0, h, -HZ, -HZ + .2, 'back'); P.box(HX - .2, HX, 0, h, -HZ + .4, HZ - .4, 'endR'); P.box(-HX, -HX + .2, 0, h, -HZ + .4, HZ - .4, 'endL'); P.box(-HX, HX, 0, FY, -HZ, HZ); P.box(-HX, HX, CEIL, TOP + .5, -HZ, HZ, 'roof');
+  const h = TOP; P.box(-HX + .4, DX - .5, 0, h, HZ - .2, HZ, 'front'); yield; P.box(DX + .5, HX - .4, 0, h, HZ - .2, HZ, 'front'); yield; P.box(-HX + .4, BX - .45, 0, h, -HZ, -HZ + .2, 'back'); yield; P.box(BX + .45, HX - .4, 0, h, -HZ, -HZ + .2, 'back'); yield; P.box(HX - .2, HX, 0, h, -HZ + .4, HZ - .4, 'endR'); yield; P.box(-HX, -HX + .2, 0, h, -HZ + .4, HZ - .4, 'endL'); yield; P.box(-HX, HX, 0, FY, -HZ, HZ); yield; P.box(-HX, HX, CEIL, TOP + .5, -HZ, HZ, 'roof'); yield;
   const OUT = o.out !== 0, SB = OUT ? P.part('sign', { at: SIGN, parent: 'roof', mat: 'glass', hp: 30 }) : null, glass = OUT && sign(SB, 'DINER', 1.04, o.dark), die = dying(), PUFF = o.dark || !OUT ? 0 : 4;
-  for (let i = 0; i < PUFF; i++) { P.part('puff' + i, { parent: 'roof', at: [PX, 6.2 + UPY, PZ] }); }
-  P.spot('door', [DX, FY, HZ + .6]); P.spot('smoke', [BX + .35, .5, -HZ - .6], [0, Math.PI, 0]); P.spot('crate', [BX - 1.25, .41, -HZ - .55], [0, Math.PI, 0]);
+  for (let i = 0; i < PUFF; i++) { P.part('puff' + i, { parent: 'roof', at: [PX, 6.2 + UPY, PZ] });  yield; }
+  P.spot('door', [DX, FY, HZ + .6]); yield; P.spot('smoke', [BX + .35, .5, -HZ - .6], [0, Math.PI, 0]); yield; P.spot('crate', [BX - 1.25, .41, -HZ - .55], [0, Math.PI, 0]); yield;
   if (!o.dark) { P.light([DX, 1.9, HZ + .95], 1.6, [1.2, .9, .56]); P.light([DX - .3, 4.6 + UPY, HZ - .2], 1.7, [1.15, .52, .42], 'sign'); }
   let W = null, N = null; const swing = (k, a) => { const e = 1 - (1 - k) ** 3; return (e + Math.sin(k * 11) * (1 - k) * .10) * a; };
   return { acts: { open: { time: .8, move(k, p) { p.door.rotation.y = swing(k, 1.62); } }, back: { time: .7, move(k, p) { p.backdoor.rotation.y = swing(k, 1.9); } }, lift: { time: 1, move(k, p) { p.roof.position.y = k * k * (3 - 2 * k) * 5; p.roof.visible = k < .98; } } },

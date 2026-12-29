@@ -173,3 +173,17 @@ Normal: 60 before the tap, 22 to 34 after it, closed by the phone after 78 s. Th
 
 ## Dec 29: the phone finds out by itself (`assets/debug/find.js`)
 Colin does not press test buttons. While god mode is on, a phone looks once a visit, below 45 pictures a second for 5 s, in the open, no fight, nobody talking: density 1, without outlines, without shadows, without far houses, without snow detail, all of it together, 0.85 s each, about 7 s. Then all is as before. A button in the overlay or a fight ends it. The log (Copy) has what each saved in ms, also on the chip alone (a WebGL fence, because pictures only come at 60 or 30 a second), the five worst seconds of the visit with script / drawing calls / waiting, one sentence whether the phone itself holds it at 30, and the findings of the visit before. `?find=0` never, `?find=1` on a computer too.
+
+## Dec 29: standstills, not slow frames
+The lap only timed the work inside the loop. Whole buildings are made beside it, and each `build()` ran in one go: the club 943 ms, the gun shop 620, the diner 472, the toy shop 204, all while he runs down Main Street. New column in the lap: standstills over 50 ms (how many, the longest, together).
+
+| Main Street, this machine | before | now |
+|---|---|---|
+| longest standstill | 847 ms | 116 ms |
+| all standstills together | 5.4 s | 2.4 s |
+
+- A build may be a generator now: `export function* room(P, o) { shell(P); yield; bar(P); yield; ... return {...}; }`, `yield* other(P)` for one that is one too. `assets/kit.js` goes on in the next frame when this one's share is used up (`pieces/corner/share.js`). **Anything whose build takes over 20 ms belongs in this form.** Nothing may be kept in a variable of the file from one bite to the next: others build in between.
+- Done: club, gun shop with its yard, diner, corner shop, hall, narrow house, cinema, toy shop, gingerbread house. Points, paint, triangles, solids of 22 items are the same as before, number by number.
+- Still in one go, over 40 ms here: the truck (118), the coupe (78), one bite each of gingerbread (83), club (75), toy shop (71).
+- The sack's cloth: the same result to the last digit, a fifth less time.
+

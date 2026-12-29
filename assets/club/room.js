@@ -1,6 +1,6 @@
 // The whole room. What moves by itself is at the bottom.
 import * as T from 'three';
-import { bake } from '../diner/light.js';
+import { bakes } from '../diner/light.js';
 import { pt } from '../diner/geo.js';
 import { see } from '../see.js';
 import { shell as dark } from '../houses/shell.js';
@@ -28,20 +28,20 @@ const DOORWAY = [2.8, 4.4, 3.1], at5 = new T.Vector3();
 const EDGE = /^(hung|clawbox|shelf)$/;
 const DEEP = /^(shelf|hung|litter|coats|arm\d|booth|toupee|chair\d|plant|piano|mop|candy|stool_roger|right|lamp[4-7]|pics_[lfr]|juke|clawbox|pinball|deer|payphone|nook|dale|dalemenu|nookmilk|sadlamp|tables|disco|elves)$/;
 export const on = (B, s, off, r, f) => { B.push(...pt(BAR, s, off, y + TOP + .008), r); f(); B.pop(); };
-export function room(P, o = {}) {
+export function* room(P, o = {}) {
   // very small things have no outline of their own in here: nobody sees it
   const part = P.part.bind(P), b3 = new T.Vector3(); P.part = (n, q) => { const B = part(n, q); if (!B.few) { B.few = 1; const add = B.add; B.add = function (g, o = {}) { if (o.hull) { g.computeBoundingBox(); g.boundingBox.getSize(b3); if ([b3.x, b3.y, b3.z].sort((a, b) => a - b)[1] < .11) o = { ...o, hull: 0 }; } return add.call(this, g, o); }; } return B; };
-  shell(P, o); F.catwalk(P); F.armchairs(P); F.cans(P); F.booth(P); F.restrooms(P); F.rules(P); mic(P); pole(P); curtain(P); spotlight(P); snowmachine(P); sweaters(P); bar(P); stools(P); litter(P); I.taps(P); I.shelf(P); I.pianola(P); I.above(P); I.walls(P); I.signs(P, on); M.lamps(P); M.ceiling(P); M.tables(P); M.round(P); M.more(P, on); M.roger(P, on); { const q = seatOf(5); P.spot('roger_next', [q.x, y + .8, q.z], [0, q.ry, 0]); } loose(P, I.hat); D.machines(P); D.pictures(P); D.trophies(P); D.ceilings(P); guests(P); tube(P); const OUTS = o.out === 0 ? null : outside(P, o);
-  P.spot('inside', [DOOR.x, y, 3.6], [0, Math.PI, 0]); P.spot('door', [DOOR.x, 0, HZ + 1.6], [0, Math.PI, 0]); P.spot('gloria_mark', [SX, y + SH, SZ]); P.spot('gloria_curtain', [SX, y + SH - .01, CURT.z - .3]);
+  shell(P, o); yield; F.catwalk(P); yield; F.armchairs(P); yield; F.cans(P); yield; F.booth(P); yield; F.restrooms(P); yield; F.rules(P); yield; mic(P); yield; pole(P); yield; curtain(P); yield; spotlight(P); yield; snowmachine(P); yield; sweaters(P); yield; bar(P); yield; stools(P); yield; litter(P); yield; I.taps(P); yield; I.shelf(P); yield; I.pianola(P); yield; I.above(P); yield; I.walls(P); yield; I.signs(P, on); yield; M.lamps(P); yield; M.ceiling(P); yield; M.tables(P); yield; M.round(P); yield; M.more(P, on); yield; M.roger(P, on); yield; { const q = seatOf(5); P.spot('roger_next', [q.x, y + .8, q.z], [0, q.ry, 0]); } yield; loose(P, I.hat); yield; D.machines(P); yield; D.pictures(P); yield; D.trophies(P); yield; D.ceilings(P); yield; guests(P); yield; tube(P); yield; const OUTS = o.out === 0 ? null : yield* outside(P, o);
+  P.spot('inside', [DOOR.x, y, 3.6], [0, Math.PI, 0]); yield; P.spot('door', [DOOR.x, 0, HZ + 1.6], [0, Math.PI, 0]); yield; P.spot('gloria_mark', [SX, y + SH, SZ]); yield; P.spot('gloria_curtain', [SX, y + SH - .01, CURT.z - .3]); yield;
   // the lamps that also fall on people
-  const LO = P.lights.splice(0); P.light([-2.2, y + 2.1, -2.0], 2.9, [1.12, .66, .52]); P.light([.3, y + 2.1, -2.2], 2.8, [.88, .52, 1.10]); P.light([SX, y + 2.3, .9], 2.9, [1.05, .80, .60]); P.light([1.0, y + 2.0, 1.75], 3.6, [1.05, 1.22, 1.02]); P.light([-4.2, y + 2.0, 2.4], 2.9, [1.0, .64, .32]); P.light([1.6, y + 2.1, 3.4], 3.1, [.90, .64, .34]); const LI = P.lights.slice(), KEEP = LI.map(l => ({ ...l }));
+  const LO = P.lights.splice(0); P.light([-2.2, y + 2.1, -2.0], 2.9, [1.12, .66, .52]); yield; P.light([.3, y + 2.1, -2.2], 2.8, [.88, .52, 1.10]); yield; P.light([SX, y + 2.3, .9], 2.9, [1.05, .80, .60]); yield; P.light([1.0, y + 2.0, 1.75], 3.6, [1.05, 1.22, 1.02]); yield; P.light([-4.2, y + 2.0, 2.4], 2.9, [1.0, .64, .32]); yield; P.light([1.6, y + 2.1, 3.4], 3.1, [.90, .64, .34]); yield; const LI = P.lights.slice(), KEEP = LI.map(l => ({ ...l }));
   // only six lamps can be painted at once: out on the street they are the tube over the door and the window
   const lamps = inside => { if (OUTS) LI.forEach((l, i) => { Object.assign(l, inside ? KEEP[i] : LO[i] || { k: 0 }); l.follow = 1; l.k = inside || LO[i] ? 1 : 0; }); };
   // from the street nobody sees the room as long as the door is shut; from inside nobody sees the brick
   let seen = ''; const RM = P.list, still = ['front', 'door', ...OUTP]; let club = null;
   const show = p => { if (!OUTS || !club) return; const now = club.inside ? (club.fade5?.on ? 'door' : 'in') : Math.abs(p.door.rotation.y) > .02 || club.burst ? 'both' : 'out'; if (now === seen) return; seen = now; for (const n of RM.keys()) { if (OUTP.includes(n)) p[n].visible = now !== 'in' && now !== 'door'; else if (INNER.test(n)) continue; else if (!still.includes(n)) { if (now === 'out' || (now === 'both' && DEEP.test(n)) || (now === 'door' && EDGE.test(n))) { if (p[n].visible) { p[n].visible = false; gone.add(n); } } else if (gone.delete(n)) p[n].visible = true; } } pool.visible = now !== 'out'; }, gone = new Set();
   const OUT = (n, X, Y, Z, nx, ny, nz) => X < -HX - .02 || X > HX + .02 || Z > HZ + .02 || Z < -HZ - .02 || Y > CEIL + .01;
-  bake(P, (n, X, Y, Z) => !OUTP.includes(n) && !INNER.test(n) && (n === 'apron' || !OUT(n, X, Y, Z)), { amb: AMB, lights: LIGHTS, floor: FY, low: .05 });
+  yield* bakes(P, (n, X, Y, Z) => !OUTP.includes(n) && !INNER.test(n) && (n === 'apron' || !OUT(n, X, Y, Z)), { amb: AMB, lights: LIGHTS, floor: FY, low: .05 }); yield;
   const aim = { yaw: 0, tilt: 0, to: V(SX, y + 1.0, SZ - .05), floor: y + SH }; let beam = null, pool = null, dusk5 = null, hide = null;
   let shine = null, gloom = null; const flakes = { t: -1, n: 3, wait: 6 }, game = play({ aim, flakes }), den = D.dive(), folk = company();
   const step = (dt, t, p, st) => {
