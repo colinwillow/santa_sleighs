@@ -68,6 +68,7 @@
 "pieces/corner/title/blocks.js",
 "pieces/corner/title/start.js",
 "pieces/corner/title/art/sign.webp",
+"pieces/corner/title/art/tap.webp",
 "assets/burst.js",
 "assets/drift.js",
 "assets/fade.js",
