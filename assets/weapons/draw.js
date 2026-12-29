@@ -29,7 +29,7 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), c01 = x => Math.max(0
 // o: H, id, G, g (its group, a child of the chest), chest, K, A, LH, small, handle (the point in his fist) and axis, face (a stick) or none (a gun runs along z); toChest(p): a point of him standing in the chest's space, turnChest(q) the same for a turn; fist(p, q) = how it lies in that hand's bone; grasp(k); HO = its holster; RI = the rig; twist(x)
 export function drawn(o) {
   const { H, id, G, g, chest, K, A, LH, HO, RI } = o, [name, see, roll = 0, off = 0, down = 0] = FROM[id] || ['bag'], W = PLACES[name], x = LH ? 1 : -1, SD = LH ? 'Left' : 'Right', hand = H.B.bones['mixamorig_' + SD + 'Hand'], s = o.small, step0 = G.step, on0 = G.on, open0 = Object.getOwnPropertyDescriptor(G, 'open').get, gone0 = Object.getOwnPropertyDescriptor(G, 'gone').get, hurry0 = G.hurry, adopt0 = G.adopt;
-  addSounds('draw', { one: { dw_cloth: ['fi_cloth_1', 'fi_cloth_2'], dw_bag: ['st_bag_1', 'st_bag_2', 'st_bag_3'], dw_metal: 'mk_metal_1', dw_gun: 'fp_go_1' } });
+  addSounds('draw', { one: { dw_cloth: ['fi_cloth_1', 'fi_cloth_2'], dw_bag: ['st_bag_1', 'st_bag_2', 'st_bag_3'], dw_metal: 'mk_metal_1.jxa', dw_gun: 'fp_go_1' } });
   const at = a => V(LH ? -a[0] : a[0], a[1], a[2]);
   // where it lies, once for all: in the chest's space
   const lie = { p: V(), q: new T.Quaternion() }, m = new T.Matrix4(), v = V(), v2 = V(), p1 = V(), p2 = V(), q = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion(), hp = V(), hq = new T.Quaternion(), hs = V();

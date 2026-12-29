@@ -393,3 +393,4 @@ THE BASEBALL BAT AND THE FOUR-BY-FOUR (audio/tb_crack_1..3, tb_big_1..2, built b
 THE ROAR OF THE BIG GUNS (audio/rg_loop, rg_low, rg_crack, rg_start, rg_tail, built by tools/sfx_roar.py, played by assets/fx/roar.js): the minigun recipe Colin picked in Cyanide (mg_a), built again from its own recordings, without the whir under it (that came from a sci-fi pack, not in this game):
 - bursts from "The Free Firearm Sound Library" (CC0), https://opengameart.org/content/the-free-firearm-sound-library ; under and behind them sg_low_1, mb_shot_1, mb_shot_3, mb_tail_1 (all credited above). The motor is the drill: gat_spinup, gat_spin_loop, gat_spindown (above).
 - Small parts on the hand guns, nothing new: ms_wire (string), tb_crack (limbs of the crossbow, crack of the clock cannon), st_ratchet, ms_icicle, ms_wreathburst, all credited above.
+- TAP TO CLOCK IN (pieces/corner/title/tap.js): nothing new, wh_stamp and ms_clack_1, both credited above.

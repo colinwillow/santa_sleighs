@@ -179,8 +179,8 @@ The lap only timed the work inside the loop. Whole buildings are made beside it,
 
 | Main Street, this machine | before | now |
 |---|---|---|
-| longest standstill | 847 ms | 116 ms |
-| all standstills together | 5.4 s | 2.4 s |
+| longest standstill | 847 ms | 116 and 146 ms (two laps) |
+| all standstills together | 5.4 s | 2.4 and 3.4 s |
 
 - A build may be a generator now: `export function* room(P, o) { shell(P); yield; bar(P); yield; ... return {...}; }`, `yield* other(P)` for one that is one too. `assets/kit.js` goes on in the next frame when this one's share is used up (`pieces/corner/share.js`). **Anything whose build takes over 20 ms belongs in this form.** Nothing may be kept in a variable of the file from one bite to the next: others build in between.
 - Done: club, gun shop with its yard, diner, corner shop, hall, narrow house, cinema, toy shop, gingerbread house. Points, paint, triangles, solids of 22 items are the same as before, number by number.

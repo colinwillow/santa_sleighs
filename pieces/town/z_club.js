@@ -2,7 +2,7 @@
 // awake = the whole place, front and room in one (the room is only drawn when the door is open or he is inside); dozing = only its front, the same drawing, so nobody sees the change; asleep = nothing.
 // To hang it into the town: CLUB (place and way it looks), box(CLUB) into BOX, ground(CLUB) into CUTS, KEEP and GAPS of plan.js, then `await club(S, H, r, cam)` into the list in index.js.
 import { room } from './room.js';
-import { DOOR } from '../../assets/club/plan.js';
+import { DOOR, CURT, SX } from '../../assets/club/plan.js';
 export const CLUB = { x: 0, z: 0, a: 0 };
 const HX = 5.72, HZ = 5.22, turn = (C, x, z) => { const c = Math.cos(C.a), n = Math.sin(C.a); return [C.x + c * x + n * z, C.z - n * x + c * z]; };
 const rect = (C, x0, x1, z0, z1) => { const p = [turn(C, x0, z0), turn(C, x1, z0), turn(C, x0, z1), turn(C, x1, z1)], X = p.map(q => q[0]), Z = p.map(q => q[1]); return { x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) }; };
@@ -10,4 +10,4 @@ const rect = (C, x0, x1, z0, z1) => { const p = [turn(C, x0, z0), turn(C, x1, z0
 export const box = (C = CLUB, to = ['street']) => ({ ...rect(C, -11, 11, -HZ - 3, HZ + 10), next: to });
 // where no snow lies, what the street may not fill by itself, the mouth in the bank at the kerb (road = z of the kerb)
 export const ground = (C = CLUB, road = null) => { const f = rect(C, -HX, HX, -HZ, HZ), w = rect(C, -4.4, 1.2, HZ, HZ + 3.4), m = turn(C, -2.6, HZ + 1), k = rect(C, -HX - .6, HX + .6, -HZ - .6, HZ + 2.2); return { cuts: [{ ...f, h: .03, hole: true, e: .01 }, { ...w, h: .03, e: .5 }], keep: [k.x0, k.x1, k.z0, k.z1], gap: road === null ? null : [m[0], road, 2.4] }; };
-export const club = (S, H, r, cam, C = CLUB, to) => room({ id: 'club', what: 'club/club', front: 'club/club_far', C, box: { ...box(C, to), door: turn(C, DOOR.x, HZ) }, heavy: [[41000, 24], [19000, 8]], reach: 7, S, H, r, cam });
+export const club = (S, H, r, cam, C = CLUB, to) => room({ id: 'club', what: 'club/club', front: 'club/club_far', C, box: { ...box(C, to), door: turn(C, DOOR.x, HZ) }, heavy: [[41000, 24], [19000, 8]], reach: 7, behind: p => p.z < CURT.z - .3 && Math.abs(p.x - SX) < 2.4, S, H, r, cam });
