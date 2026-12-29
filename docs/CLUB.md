@@ -90,3 +90,8 @@ One shot, one idea: she sits sideways across his knees in her show costume and s
 - She wears **her show costume exactly as Colin modelled it** (models/raw/gloria.glb: red sequins, white fur, fishnets, red heels, tiny hat). Nothing gets painted over it or hung around it.
 - **She is ON STAGE doing her number**, big, proud and dead serious; Nick sits in his armchair at the edge of the stage with his milk and is alive (breathes, sips, a nod on the beat).
 - Stays as before: a comedy revue number. Not on his lap, she doesn't touch him, nothing comes off, whole figures in the picture, no camera on single body parts. All clearly over fifty.
+
+## THE BARKEEP IS HERE (Colin's own model, Dec 29)
+- Original, untouched: models/raw/barkeep.glb. For the game: models/characters/barkeep_rig.glb, the same man and rig, only his lips smoothed (they folded under themselves) and the mouth on its own patch of the paint.
+- Eight drawn mouths: pieces/corner/people/barkeep_mouths.webp, grid 4x2, `at` = [1338/2048, 1704/2048, 149/2048, 323/2048]. Drawings images/feedback/push/bartender/mouths, script docs/vision/gen_barkeepmouths.py, laid on with tools/talk/barkeep.json; lips made with tools/talk/barkeep_lips.py (a record, its paths point at a scratch folder). Seen from front and both sides: images/feedback/push/bartender/talking.jpg.
+- Voice: four trials in images/feedback/push/bartender/voices, Colin hasn't chosen. No wings, no tiara for now.
