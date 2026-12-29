@@ -49,3 +49,5 @@ The road of Main Street, back street and the hill; North Pole Club inside and ou
 - On purpose, others are at it: the titan's town (CARS), the exploding house (WEAPONS), the duck yard (HOME).
 - Three stills are a sample. Rooftops, moving cars in town, the way down from the garage, the neighbor scene and the toy army were not filmed here.
 - The machines corner, the workshop tower and the delivery houses: file named from reading, not proven by changing it. Phone speed was not looked at.
+
+**Dec 29, the black rectangle in Home Street** (`images/feedback/push/beauty/home_street_lane.jpg`, before and after). Two things: (1) a fault: the net of the snow had no lines along the road's edge in a row without a parking lot, so one flat slope lay over half the asphalt with a ruler-straight edge (`place/empty.js`, `both`); every road that runs the same way in a town with a lot is right now. (2) The lane the plough has cleared was plain black: `BARE` in `look.js` now draws scraped asphalt, thin packed remains the way the blade went, torn snow from both kerbs. The same shows under the loose snow once he has ploughed it.
