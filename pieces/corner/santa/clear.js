@@ -19,11 +19,15 @@ void gone(float d){ vec2 s=gl_FragCoord.xy; if(dot(uCn.xyz,uCn.xyz)>.5){ vec3 r=
     a=max(a,uCd.w*(1.-smoothstep(1.,1.+${WIN.soft.toFixed(2)},length(e)))*(1.-low)*(1.-smoothstep(uCd.x-.35,uCd.x,d))); }
   if(a<.02) return; vec2 p=s/(6.5*uCb2.y); p=mat2(.707,-.707,.707,.707)*p; if(length(fract(p)-.5)>.74*(1.-a)) discard; }
 `.replace('uniform vec4 uCs;', 'uniform vec4 uCs,uCn,uCo,uCr; uniform vec2 uCq; uniform vec4 uCb2;');
-const V = { uCb: { value: new T.Vector4(0, 0, 1, 1) }, uCd: { value: new T.Vector4(0, 0, 0, 0) }, uCw: { value: new T.Matrix4() }, uCs: { value: new T.Vector4() }, uCn: { value: new T.Vector4() }, uCo: { value: new T.Vector4() }, uCr: { value: new T.Vector4() }, uCq: { value: new T.Vector2(1, 0) }, uCb2: { value: new T.Vector4(0, 1, 99, 0) } }, twin = new WeakMap();
+const V = { uCb: { value: new T.Vector4(0, 0, 1, 1) }, uCd: { value: new T.Vector4(0, 0, 0, 0) }, uCw: { value: new T.Matrix4() }, uCs: { value: new T.Vector4() }, uCn: { value: new T.Vector4() }, uCo: { value: new T.Vector4() }, uCr: { value: new T.Vector4() }, uCq: { value: new T.Vector2(1, 0) }, uCb2: { value: new T.Vector4(0, 1, 99, 0) } }, twin = new WeakMap(), solid = new WeakMap();
+// the paint without holes a paint with holes was made from (the paint itself if it is not one of those): blend.js, warm.js
+export const unholed = m => solid.get(m) || m;
+// can it come before the lens soon: is it within SOON metres of him? Only then its paint with holes is made beforehand (warm.js, blend.js), or a third more shaders lie in the phone
+const SOON = 9, sb = new T.Sphere(); export const soon = m => { const p = globalThis.CORNER?.H?.P?.pos; if (!p) return false; let s = m.boundingSphere || m.geometry.boundingSphere; if (!s) { if (m.isSkinnedMesh || !m.geometry.attributes.position || m.geometry.isInstancedBufferGeometry) return false; m.geometry.computeBoundingSphere(); s = m.geometry.boundingSphere; } return s.radius > 0 && sb.copy(s).applyMatrix4(m.matrixWorld).center.distanceTo(p) - sb.radius < SOON; };
 // the same paint with holes; null = a paint that is not ours or does not know how far away it is
 export function holed(m) {
   if (twin.has(m)) return twin.get(m); let r = null; const f = m.fragmentShader;
-  if (m.isShaderMaterial && f && !f.includes('void gone(') && /in float vD;/.test(f) && /void main\(\)\s*\{/.test(f) && !m.transparent && m.depthWrite) { const u = m.uniforms; m.uniforms = {}; r = m.clone(); m.uniforms = u; Object.assign(u, V); r.uniforms = u; r.fragmentShader = f.replace(/void main\(\)\s*\{/, HEAD + 'void main(){ gone(vD);'); r.name = m.name; }
+  if (m.isShaderMaterial && f && !f.includes('void gone(') && /in float vD;/.test(f) && /void main\(\)\s*\{/.test(f) && !m.transparent && m.depthWrite) { const u = m.uniforms; m.uniforms = {}; r = m.clone(); m.uniforms = u; Object.assign(u, V); r.uniforms = u; r.fragmentShader = f.replace(/void main\(\)\s*\{/, HEAD + 'void main(){ gone(vD);'); r.name = m.name; solid.set(r, m); }
   twin.set(m, r); return r;
 }
 // the light edge round what he can use (assets/use.js) goes with the thing it hangs on, or a pale sheet stays before the lens. Its paint does not know how far away it is, the picture does
