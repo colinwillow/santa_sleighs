@@ -76,5 +76,6 @@ three.js keeps every shape's numbers after sending them. Without help: 190 MB af
 - `corner/cold.js`: what nobody has read for 6 s is packed by the browser on the side (about a sixth is left) and unfolds by itself the moment somebody reads `attribute.array`. Nobody has to know about it. `?cold=0` switches it off. `cold(object, 'key')` for a typed array anywhere else that is only read.
 - NEVER read `attribute.array` just to know its size, that unfolds it: `COLD.size(attribute)`.
 - `node tools/mem/buf.mjs` has two new columns: raw numbers (folded ones count as small as they are) and objects. One lap in this slow browser: 295 to 390 MB; left alone for a while after a round: 250. The aim is 150.
+- **Limits, agreed with INSPECTOR:** all together 300 MB stays what it always was: sound + pictures + shapes on the chip. Raw numbers have a line of their own: aim 150, NOT REACHED (300 to 390 along the lap).
 - What is left: folded 68, weapons' table of the street 16, moving index lists 16, animations 10, tables in pictures 7, the rest is open because it was just read or waits its turn.
 - Objects: 95 to 160 MB in the first lap, then 3 to 7 more each lap, with and without folding. Not looked into.
