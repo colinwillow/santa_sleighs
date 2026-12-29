@@ -120,7 +120,7 @@ function life(N, names, o, GR) {
 }
 // the simple form, for when he is somewhere else: the outside with a door that stays shut
 export function front(P, o = {}) {
-  const F = outside(P, o), D = P.part('shut', { mat: 'wood' }), x = DOOR.x, y = FY, w = DOOR.w / 2, z = HZ + .11, RD = { c: 0x8a2c24, t: 'planks', ink: .012 }, FR = { c: 0x6d2620, t: 'paint', ink: .012 }; D.box(x - w, x + w, y, y + DOOR.h, z - .03, z + .03, { c: 0x5a1a18, ink: .012 }); padded(D, x, y, z + .031, 1); D.box(x - w + .04, x + w - .04, y + .06, y + .34, z + .031, z + .036, { c: 0x8d8a76, t: 'metal', ink: .008 }); for (const s of [-1, 1]) D.box(x + s * (w + .045) - .045, x + s * (w + .045) + .045, y, y + DOOR.h + .09, HZ - .05, Z + .03, FR); D.box(x - w, x + w, y + DOOR.h, y + DOOR.h + .09, HZ - .05, Z + .03, FR);
+  const F = outside(P, o), D = P.part('shut', { mat: 'wood' }), x = DOOR.x, y = FY, w = DOOR.w / 2, z = HZ + .11, RD = { c: 0x8a2c24, t: 'planks', ink: .012 }, FR = { c: 0x6d2620, t: 'paint', ink: .012 }; D.box(x - w, x + w, y, y + DOOR.h, z - .03, z + .03, { c: 0x5a1a18, ink: .012 }); padded(D, x, y, z + .031, 1); D.box(x - w + .04, x + w - .04, y + .06, y + .34, z + .031, z + .036, { c: 0x8d8a76, t: 'metal', ink: .008 }); /* the frame stays when the leaf gives (town/room.js) */ const K = P.part('shutframe', { mat: 'wood' }); for (const s of [-1, 1]) K.box(x + s * (w + .045) - .045, x + s * (w + .045) + .045, y, y + DOOR.h + .09, HZ - .05, Z + .03, FR); K.box(x - w, x + w, y + DOOR.h, y + DOOR.h + .09, HZ - .05, Z + .03, FR);
   D.pipe([[x + w - .1, y + .92, z + .035], [x + w - .1, y + .92, z + .08], [x + w - .1, y + 1.12, z + .08], [x + w - .1, y + 1.12, z + .035]], .014, { c: 0xb08a3a, t: 'metal' }, 6);
   P.box(-X0, X0, 0, CEIL + .2, -HZ - WALL, Z); return F;
 }
