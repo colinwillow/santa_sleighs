@@ -188,3 +188,13 @@ The lap only timed the work inside the loop. Whole buildings are made beside it,
 - Still over 40 ms in one bite here: gingerbread (83), club (75), toy shop (71).
 - The sack's cloth: the same result to the last digit, a fifth less time.
 
+
+### The simple shapes for far things are made beside the picture
+`pieces/corner/fold.js` holds the sums of `afar.js` (folding edges, measuring where a house has something) without three.js, and is its own worker: the page only hands over the numbers and gets the corners back. Without a worker, or when nobody can wait (`all()`), the same functions run in the page as before. 32 shapes from a car and three buildings compared: all the same; time in the page 581 -> 47 ms, longest piece 8 ms.
+
+One lap (this machine; it was also a bit quicker in this lap, about a fifth in the drawing, which nobody touched):
+
+| | step ms before | now | standstills over 50 ms together before | now |
+|---|---|---|---|---|
+| Main Street | 22.5 | 13.9 | 5.4 s | 0.4 s |
+| before the club | 28.1 | 14.9 | 1.5 s | 0.1 s |
