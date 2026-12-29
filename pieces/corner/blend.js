@@ -40,7 +40,7 @@ export function blend(S, cam) {
     get him() { return globalThis.CORNER?.H?.P?.pos || null; }, get long() { const p = globalThis.CORNER?.H?.P?.pos, e = cam.matrixWorld.elements; return !p || Math.hypot(e[12] - p.x, e[14] - p.z) > BLEND.shot; },
     // is something of this ball in the picture? What is not changes at once
     sees(x, y, z, r) { F.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); ball.center.set(x, y, z); ball.radius = r; return F.intersectsSphere(ball); },
-    start(x, done) { if (!BLEND.on || last > BLEND.full && !x.less && mixes.size) return null; if (!can(x.out()) | !can(x.into())) return null; const s = slots.find(s => !s.used); if (!s) return null; s.used = 1; s.k.value = 0; x.slot = s; x.done = done; x.at = -1; mixes.add(x); return x; },
+    start(x, done) { if (!BLEND.on || last > BLEND.full && !x.less && mixes.size) return null; if (!can(x.out()) | !can(x.into())) return null; /* the new form goes to the graphics chip first, a little a picture (chip.js) */ if (x.live && S.chip) { let up = true; for (const [, g] of x.into()) if (g && !S.chip.ready(g)) up = false; if (!up) return null; } const s = slots.find(s => !s.used); if (!s) return null; s.used = 1; s.k.value = 0; x.slot = s; x.done = done; x.at = -1; mixes.add(x); return x; },
     stop: end, warm(l) { can(l.map(m => [m])); },
     step() { const t = U.uT.value, dt = t0 < 0 ? 0 : Math.min(.05, Math.max(0, t - t0)); t0 = t; mix(); for (const x of [...mixes]) { x.slot.k.value += dt / BLEND.time; if (x.slot.k.value >= 1) end(x); } } };
 }

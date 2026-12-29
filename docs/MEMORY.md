@@ -63,3 +63,18 @@ Megabytes and triangles were inside their limits and it still crawled. On this m
 The page writes a small record about once a second (`localStorage santa.alive`): address, version, seconds, last steps, fps, draws, triangles, shaders, MB of pictures / buffers / sound, heap where the browser tells (not on the iPhone), mistakes, graphics lost. Closing, reloading, leaving or hiding the page marks it as fine. If it was not marked, the phone killed it: the record goes into `santa.crashlog` (the last 6), the pause menu shows a small cracked bauble at the top right, a tap on it opens the log, COPY copies all of it.
 The next three good visits (a minute of play each) run leaner by themselves: `window.LEANER`, 100 MB instead of 138 before a sheet may become sharp, the picture at 1.5 instead of 2. `?leaner=0` / `?leaner=1` by hand, `?crash=1` shows the bauble for a try.
 In code: `ALIVE.note('what is being done')` for a big step, `ALIVE.now()` for live numbers.
+
+## SENT IN ONE PICTURE (Dec 29)
+Colin: "down to about 16 for a second". 10 to 18 MB of shapes went up in a single picture. Now at most about 5 MB on the whole lap, 11 to 15 only when he comes out of the club (still open), 56 behind the loading picture.
+- `corner/chip.js` sends a big shape row by row (positions, then colours ...), `CHIP.slice` MB a picture. `S.chip.ready(geometry)`: is it up there? If not it is on its way, ask again in the next picture. `blend.js` waits for the new form that way before a change begins, `town/room.js` for the rooms.
+- A room whose shaders are being built hangs in the scene invisible. Visible it was sent whole in the next picture (15 MB).
+- The lamps' shadow sheets (`bakeShadow`, look.js) need points only: what is not on the chip goes up without colours and paint.
+- Coming out of a door: what he saw there the last time is kept ready while he is inside.
+
+## THE NUMBERS IN ORDINARY MEMORY (Dec 29)
+three.js keeps every shape's numbers after sending them. Without help: 190 MB after the tap, 520 after one lap, 570 after two, still climbing.
+- `corner/cold.js`: what nobody has read for 6 s is packed by the browser on the side (about a sixth is left) and unfolds by itself the moment somebody reads `attribute.array`. Nobody has to know about it. `?cold=0` switches it off. `cold(object, 'key')` for a typed array anywhere else that is only read.
+- NEVER read `attribute.array` just to know its size, that unfolds it: `COLD.size(attribute)`.
+- `node tools/mem/buf.mjs` has two new columns: raw numbers (folded ones count as small as they are) and objects. One lap in this slow browser: 295 to 390 MB; left alone for a while after a round: 250. The aim is 150.
+- What is left: folded 68, weapons' table of the street 16, moving index lists 16, animations 10, tables in pictures 7, the rest is open because it was just read or waits its turn.
+- Objects: 95 to 160 MB in the first lap, then 3 to 7 more each lap, with and without folding. Not looked into.

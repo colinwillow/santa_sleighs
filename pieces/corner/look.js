@@ -250,6 +250,9 @@ export async function textures(r) {
 const sheet = (w, h) => new T.WebGLRenderTarget(w, h, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(w, h, window.LEAN ? T.UnsignedShortType : T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter });
 // only its depth is ever looked at. three.js insists on a colour picture beside it (4 MB, in the town 8): taken off and thrown away before the first use
 function bare(r, rt) { if (rt.bare) return; rt.bare = 1; rt.addEventListener('dispose', () => { rt.bare = 0; }); const gl = r.getContext(), t = r.properties.get(rt.texture).__webglTexture; if (!t) return; gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, null, 0); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return; } gl.deleteTexture(t); }
+// for a sheet a thing's points are enough. What is not on the graphics chip just now (chip.js) goes up without its colours and its paint
+const bared = new WeakMap(), PTS = ['position', 'skinIndex', 'skinWeight', 'instanceMatrix'];
+function onlyPoints(g) { let q = bared.get(g); if (!q || q.attributes.position !== g.attributes.position || q.index !== g.index) { q = new T.BufferGeometry(); for (const k of PTS) if (g.attributes[k]) q.setAttribute(k, g.attributes[k]); if (g.index) q.setIndex(g.index); bared.set(g, q); } q.boundingSphere = g.boundingSphere; q.boundingBox = g.boundingBox; q.groups = g.groups; q.setDrawRange(g.drawRange.start, g.drawRange.count); return q; }
 export function bakeShadow(r, scene) {
   const many = TOWN.cells.length > 1, near = TOWN.at, sun = many && SUN.on, cam = sun ? new T.OrthographicCamera(-20, 20, 20, -20, 2, 110) : new T.PerspectiveCamera(128, 1, 3, 40), look = ([x, z]) => { if (sun) { const c = [MID[0] + x * TILE, 2, MID[1] + z * TILE]; cam.position.set(...c).addScaledVector(SUN.dir, 60); cam.up.set(0, 1, 0); cam.lookAt(...c); cam.updateMatrixWorld(); return; } cam.position.set(L0.x + x * TILE, L0.y, L0.z + z * TILE); cam.up.set(0, 0, -1); cam.lookAt(cam.position.x, 0, cam.position.z); cam.updateMatrixWorld(); };
   const rt = many ? TOWN.rt ||= sheet(4096, 2048) : U.rt || /* a page of its own bakes an empty scene, only to have something in the slot: 4 points instead of 12 MB */ (scene.children.length ? sheet(2048, 2048) : sheet(4, 4)), off = []; delete U.rt;
@@ -257,12 +260,13 @@ export function bakeShadow(r, scene) {
   if (TOWN.one && TOWN.one !== rt) TOWN.one.dispose(); TOWN.one = many ? null : rt;
   // what can move is left out, it has its own (flat.js)
   const F = scene.userData.flat; F?.hide(); TOWN.bakes = (TOWN.bakes || 0) + 1;
-  scene.traverse(o => { if (o.isMesh && (o.userData.noShadow) && o.visible) { o.visible = false; off.push(o); } }); scene.overrideMaterial = new T.MeshBasicMaterial({ side: T.DoubleSide, colorWrite: false });
+  const up = scene.userData.up, bare5 = [];
+  scene.traverse(o => { if (o.isMesh && (o.userData.noShadow) && o.visible) { o.visible = false; off.push(o); } else if (up && o.isMesh && o.visible && !o.geometry.isInstancedBufferGeometry && !up(o.geometry)) { bare5.push([o, o.geometry]); o.geometry = onlyPoints(o.geometry); } }); scene.overrideMaterial = new T.MeshBasicMaterial({ side: T.DoubleSide, colorWrite: false });
   const l = [near, ...TOWN.cells.filter(c => c[0] !== near[0] || c[1] !== near[1]).sort((a, b) => Math.hypot(a[0] - near[0], a[1] - near[1]) - Math.hypot(b[0] - near[0], b[1] - near[1])).slice(0, 4)];
   // where everything is, once for all the sheets
   const auto = scene.matrixWorldAutoUpdate; if (auto) { scene.updateMatrixWorld(); scene.matrixWorldAutoUpdate = false; }
   for (let i = 0; i < 5; i++) { const c = l[i]; U.uTs.value[i].set(...(c || [99, 99]), i ? .5 + .25 * ((i - 1) % 2) : 0, i > 2 ? .5 : 0); if (!c || (i && TOWN.quick)) continue; look(c); if (many) { const v = i ? [2048 + 1024 * ((i - 1) % 2), i > 2 ? 1024 : 0, 1024, 1024] : [0, 0, 2048, 2048]; rt.viewport.set(...v); rt.scissor.set(...v); rt.scissorTest = true; } r.setRenderTarget(rt); bare(r, rt); r.clear(); r.render(scene, cam); }
   scene.matrixWorldAutoUpdate = auto;
-  r.setRenderTarget(null); scene.overrideMaterial = null; off.forEach(o => o.visible = true); F?.show(); U.uTn.value.set(many ? .5 : 0, 0);
+  r.setRenderTarget(null); scene.overrideMaterial = null; off.forEach(o => o.visible = true); for (const [o, g] of bare5) o.geometry = g; F?.show(); U.uTn.value.set(many ? .5 : 0, 0);
   U.uSh.value = rt.depthTexture; look([0, 0]); U.uShM.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
 }
