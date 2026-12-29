@@ -136,7 +136,7 @@ function neighbour(P) {
 function fresh(P, o = {}) { const B = P.part('snow', { mat: 'snow' }), nz = o.far ? 7 : 26, nx = o.far ? 4 : 10; skin(B, nx, nz, (i, j) => { const x = mix(-3.25, 3.25, i / nx), z = mix(-13, 13, j / nz), e = i === 0 || i === nx; return [x, (e ? .10 : .165 + sm(1.6, 2.7, Math.abs(x)) * .09 + (o.far ? 0 : Math.sin(x * 1.7 + z * .31) * .02 + Math.sin(z * .53 + x * .4) * .02)), z]; }, { c: SNOW, snow: 1, ink: 0, flip: 1, hull: 0 }); return { acts: {}, roam: o.far ? null : a => fine(a, 'fresh') }; }
 // what happens when he is there is loaded only then
 let here = null; const fine = (a, k) => { if (!globalThis.CORNER) return; if (!here) { here = import('./drive/here.js').then(m => here = m); return; } here[k]?.(a); };
-export const folded = car => (P, o) => { const g = car(P, o), step = g.step; let wait = 2, k = 0, hold = 0; const R = rnd(77);
+export const folded = car => function* (P, o) { const g = yield* car(P, o), step = g.step; let wait = 2, k = 0, hold = 0; const R = rnd(77);
   // one wiper wants to
   return { ...g, roam: a => fine(a, 'ride'), step(dt, t, p, ...m) { step?.(dt, t, p, ...m); if ((wait -= dt) < 0) { hold = .5 + R() * .7; wait = 3 + R() * 5; } hold -= dt; k += ((hold > 0 ? .5 + .5 * Math.sin(t * 34) : 0) - k) * (1 - Math.exp(-22 * dt)); p.rodA.rotation.set(-1.0 + k * .10, 0, -1.32 + k * .62); } }; };
 const it = (id, name, build, size, o) => ({ id, name, tags: ['tinkerer'], size, build, ...(o ? { opt: o } : {}) });

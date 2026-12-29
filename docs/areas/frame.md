@@ -184,6 +184,7 @@ The lap only timed the work inside the loop. Whole buildings are made beside it,
 
 - A build may be a generator now: `export function* room(P, o) { shell(P); yield; bar(P); yield; ... return {...}; }`, `yield* other(P)` for one that is one too. `assets/kit.js` goes on in the next frame when this one's share is used up (`pieces/corner/share.js`). **Anything whose build takes over 20 ms belongs in this form.** Nothing may be kept in a variable of the file from one bite to the next: others build in between.
 - Done: club, gun shop with its yard, diner, corner shop, hall, narrow house, cinema, toy shop, gingerbread house. Points, paint, triangles, solids of 22 items are the same as before, number by number.
-- Still in one go, over 40 ms here: the truck (118), the coupe (78), one bite each of gingerbread (83), club (75), toy shop (71).
+- All cars too (`cars/car.js`; a car's own pieces `front`, `house2`, `inside`, `extra` may be `function*` as well): the longest bite of the truck 118 -> 13 ms, coupe 78 -> 10, plough 29 -> under 8. All cars number by number as before.
+- Still over 40 ms in one bite here: gingerbread (83), club (75), toy shop (71).
 - The sack's cloth: the same result to the last digit, a fifth less time.
 
